@@ -154,6 +154,18 @@ h2 em{font-style:normal;background:var(--gold);-webkit-background-clip:text;back
 .lb-bot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:14px}
 .lb-bot h3{font:400 1.8rem/1 var(--disp);text-transform:uppercase}.lb-bot small{color:var(--acc2);letter-spacing:.14em;text-transform:uppercase;font-size:.72rem}
 @media(max-width:600px){.lb-mid{grid-template-columns:1fr}.lb-n{display:none}.pf{columns:2 140px;column-gap:10px}.wk{margin-bottom:10px}.wk .cap b{font-size:1rem}.wk .cap i{display:none}}
+/* week plan for the barber (#chef) */
+.chefp{background:var(--card);border:1px solid #4a3d22;border-radius:16px;padding:24px;width:min(560px,94vw);max-height:92svh;overflow:auto;margin:auto}
+.chefp h3{font:700 2rem/1 var(--bl);margin-bottom:6px}.chefp>p{color:var(--mut);font-size:.9rem;margin-bottom:18px}
+.cs{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}.cs.off{opacity:.55}
+.cs header{position:static;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;border:0;background:none}
+.cs b{font:400 1.3rem var(--disp);text-transform:uppercase}
+.sw{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--mut);cursor:pointer}.sw input{width:20px;height:20px;accent-color:#d4af37}
+.dd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dd button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--mut);font-weight:700}
+.dd button[aria-pressed="true"]{background:var(--gold);color:#140f02;border-color:#f3d77a}.dd button:disabled{opacity:.3}
+.chefp .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.chefp small{display:block;color:#7d7973;font-size:.78rem;margin-top:12px}
 /* before/after in every frame */
 .wk{cursor:default}.wk .cmp{border:0;border-radius:0;aspect-ratio:auto}
 .wk .cmp .tag{top:10px;font-size:.56rem;padding:4px 8px;letter-spacing:.1em}.wk .cmp .tl{left:10px}.wk .cmp .tr{right:10px}.wk .cap{padding-right:58px}
@@ -294,7 +306,7 @@ footer ul{list-style:none;display:grid;gap:8px}footer a:hover{color:var(--fg)}
     <div class="h-vig"></div>
     <div class="hud h-title">
       <div class="badge" id="badge"></div>
-      <p>Fades, Line-ups &amp; Bart in zwei Shops in <span data-c="city">Wiesbaden</span>. Schau dich im Shop um, dann buch deinen Stuhl, rund um die Uhr.</p>
+      <p>Fades, Line-ups &amp; Bart in <span id="nshops">zwei Shops</span> in <span data-c="city">Wiesbaden</span>. Geöffnet <span id="ohours">10–19 Uhr</span>, online buchen geht jederzeit.</p>
       <div class="ctas"><a href="#buchen" class="btn">Stuhl buchen →</a><a href="#preise" class="btn ghost">Die Karte</a></div>
       <div class="todaypill" id="todaypill"><i></i><span></span></div>
     </div>
@@ -338,7 +350,7 @@ footer ul{list-style:none;display:grid;gap:8px}footer a:hover{color:var(--fg)}
       <div class="bk-side reveal">
         <div class="eyebrow">Online buchen</div>
         <h2 style="margin-top:16px">Termin<br><em>klarmachen</em></h2>
-        <p>In unter einer Minute gebucht, rund um die Uhr, auch nachts und am Wochenende. Kein Konto nötig.</p>
+        <p>In unter einer Minute gebucht. Online buchen geht jederzeit, auch nachts. Kein Konto nötig.</p>
         <ul>
           <li><b>✓</b> Sofortige Bestätigung</li>
           <li><b>✓</b> Kostenlos stornieren bis 24 h vorher</li>
@@ -369,7 +381,7 @@ footer ul{list-style:none;display:grid;gap:8px}footer a:hover{color:var(--fg)}
 
   <section id="zeiten">
     <div class="wrap">
-      <div class="sh reveal"><h2>Das<br><em>Revier</em></h2><p>Street Barber arbeitet in zwei Shops in Wiesbaden. Schau, an welchem Tag er wo ist, oder buch direkt im richtigen Shop.</p></div>
+      <div class="sh reveal"><h2>Das<br><em>Revier</em></h2><p id="revierp">Schau, an welchem Tag er wo ist, oder buch direkt im richtigen Shop.</p></div>
       <div class="locs" id="locs"></div>
       <p class="hint reveal">Kontakt: <span id="contactline"></span></p>
     </div>
@@ -420,6 +432,12 @@ footer ul{list-style:none;display:grid;gap:8px}footer a:hover{color:var(--fg)}
   <div class="lb-mid"><button class="lb-n" id="lb-prev" aria-label="Vorheriges Bild">←</button><div class="lb-img" id="lb-img"></div><button class="lb-n" id="lb-next" aria-label="Nächstes Bild">→</button></div>
   <div class="lb-bot"><div><small id="lb-cat"></small><h3 id="lb-t"></h3></div><button class="btn" id="lb-book">Diesen Look buchen →</button></div>
 </div>
+<div class="lb" id="chef" hidden role="dialog" aria-modal="true" aria-label="Wochenplan">
+  <div class="chefp"><h3>Wochenplan</h3><p>Tipp die Tage an, an denen du in diesem Shop bist. Ein Tag gehört immer nur zu einem Shop. Shop ausschalten = Kunden sehen und buchen ihn nicht mehr.</p>
+    <div id="chef-list"></div>
+    <div class="row"><button type="button" class="btn ghost sm" id="chef-x">Abbrechen</button><button type="button" class="btn sm" id="chef-save">Speichern</button></div>
+    <small>Vorschau: wird nur auf diesem Gerät gespeichert. Mit der Datenbank gilt es sofort für alle Kunden.</small></div>
+</div>
 <a href="#buchen" class="btn fab">Termin buchen</a>
 <div class="preview" id="preview">Vorschau · Platzhalter-Daten</div>
 
@@ -440,10 +458,12 @@ var SHOP = {
     { n: "Line-up", d: "Nur Konturen nachziehen", t: 15, p: 10 },
     { n: "Kids (bis 12)", d: "Haarschnitt für Kinder", t: 25, p: 18 }
   ],
-  // the two shops. Days: 0 = Sunday … 6 = Saturday. Only list the days he works THERE.
+  open: ["10:00", "19:00"],   // opening hours (both shops)
+  // the two shops. days: 1 = Mo … 6 = Sa, 0 = So. A day belongs to one shop only. active: false = shop switched off.
+  // The barber changes this himself on the page with #chef at the end of the link.
   locations: [
-    { id: "shop1", name: "Shop 1", street: "Adresse folgt", zipCity: "Wiesbaden", hours: { 1: ["10:00", "19:00"], 2: ["10:00", "19:00"], 3: ["10:00", "19:00"] } },
-    { id: "shop2", name: "Shop 2", street: "Adresse folgt", zipCity: "Wiesbaden", hours: { 4: ["10:00", "20:00"], 5: ["10:00", "20:00"], 6: ["09:00", "16:00"] } }
+    { id: "shop1", name: "Shop 1", street: "Adresse folgt", zipCity: "Wiesbaden", active: true, days: [1, 2, 3] },
+    { id: "shop2", name: "Shop 2", street: "Adresse folgt", zipCity: "Wiesbaden", active: true, days: [4, 5, 6] }
   ],
   slot: 30,         // minutes between start times
   daysAhead: 21,    // how far ahead people can book
@@ -469,9 +489,14 @@ var SHOP = {
   document.title = S.name + " · Barbershop " + S.city;
   $("preview").hidden = !S.preview; $("yr").textContent = new Date().getFullYear();
   var esc = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
-  var L = S.locations, DN = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"], ORDER = [1, 2, 3, 4, 5, 6, 0];
+  // week plan: saved plan (from #chef) wins over the defaults above
+  var PLAN = null; try { PLAN = JSON.parse(localStorage.getItem("sb-plan") || "null"); } catch (e) {}
+  S.locations.forEach(function (l) { var pl = PLAN && PLAN[l.id]; if (pl) { l.active = pl.on; l.days = pl.days; } l.hours = {}; if (l.active !== false) l.days.forEach(function (d) { l.hours[d] = S.open; }); });
+  var ALL = S.locations, L = ALL.filter(function (l) { return l.active !== false; }); if (!L.length) L = [ALL[0]];
+  var DN = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"], ORDER = [1, 2, 3, 4, 5, 6, 0];
   var toM = function (s) { var a = s.split(":"); return +a[0] * 60 + +a[1]; };
   var page = location.href.split("#")[0];
+  $("nshops").textContent = L.length > 1 ? "zwei Shops" : esc(L[0].name); $("ohours").textContent = S.open[0] + "–" + S.open[1] + " Uhr";
   // contact (phone may still be missing)
   var cl = [];
   cl.push(S.phone ? '<a href="tel:' + esc(S.phone.replace(/\s/g, "")) + '">' + esc(S.phone) + "</a>" : '<span class="ph0">Telefonnummer folgt</span>');
@@ -507,6 +532,7 @@ var SHOP = {
     ["Wie sage ich einen Termin ab?", "Bitte bis 24 Stunden vorher. Schreib uns kurz, dann wird der Platz für andere frei."],
     ["Was passiert, wenn ich zu spät komme?", "Bis 10 Minuten machen wir es möglich. Danach kann der Termin verfallen, damit die nächsten Kunden nicht warten müssen."],
     ["Schneidet ihr auch Kinder?", "Ja, Kids bis 12 Jahre haben einen eigenen Preis."],
+    ["Wann habt ihr offen?", "Von " + S.open[0] + " bis " + S.open[1] + " Uhr an den Tagen, die bei Shops & Zeiten stehen. Online buchen kannst du jederzeit."],
     ["In welchem Shop ist er wann?", "Das steht oben bei Shops & Zeiten. In der Buchung siehst du nur die Tage, an denen er im gewählten Shop ist."]
   ];
   $("faqs").innerHTML = FAQ.map(function (q) { return "<details><summary>" + q[0] + "</summary><p>" + q[1] + "</p></details>"; }).join("");
@@ -588,10 +614,31 @@ var SHOP = {
     $("b-done").textContent = "Danke " + n.value.trim().split(" ")[0] + "! " + B.svc.n + " am " + when() + " in " + B.loc.name + ".";
     go(5); });
   $("b-again").addEventListener("click", function () { document.querySelector('.pane[data-p="0"] h3').textContent = "Welcher Shop?"; B = { loc: null, svc: null, day: null, time: null }; $("b-form").reset(); document.querySelectorAll("#booking [aria-pressed]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); go(0); });
+  // ---------- #chef: the barber sets which days he is in which shop, or switches a shop off ----------
+  var SH = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], SD = [1, 2, 3, 4, 5, 6, 0], draft = null;
+  function chefRender() {
+    $("chef-list").innerHTML = ALL.map(function (l, i) { var p = draft[l.id];
+      return '<div class="cs' + (p.on ? "" : " off") + '"><header><b>' + esc(l.name) + '</b><label class="sw"><input type="checkbox" data-on="' + l.id + '"' + (p.on ? " checked" : "") + '> ' + (p.on ? "Aktiv" : "Aus") + '</label></header><div class="dd">' +
+        SD.map(function (d, k) { return '<button type="button" data-s="' + l.id + '" data-d="' + d + '" aria-pressed="' + (p.days.indexOf(d) >= 0) + '"' + (p.on ? "" : " disabled") + '>' + SH[k] + "</button>"; }).join("") + "</div></div>"; }).join(""); }
+  function chefOpen() { draft = {}; ALL.forEach(function (l) { draft[l.id] = { on: l.active !== false, days: l.days.slice() }; }); chefRender(); $("chef").hidden = false; document.body.style.overflow = "hidden"; }
+  function chefClose() { $("chef").hidden = true; document.body.style.overflow = ""; if (location.hash === "#chef") history.replaceState(null, "", location.pathname); }
+  $("chef-list").addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (!b) return; var id = b.dataset.s, d = +b.dataset.d, on = draft[id].days.indexOf(d) < 0;
+    if (on) { Object.keys(draft).forEach(function (k) { draft[k].days = draft[k].days.filter(function (x) { return x !== d; }); }); draft[id].days.push(d); } else draft[id].days = draft[id].days.filter(function (x) { return x !== d; });
+    chefRender(); });
+  $("chef-list").addEventListener("change", function (e) { var c = e.target.closest("[data-on]"); if (!c) return; var id = c.dataset.on;
+    if (!c.checked && !Object.keys(draft).some(function (k) { return k !== id && draft[k].on; })) { c.checked = true; alert("Mindestens ein Shop muss aktiv bleiben."); return; }
+    draft[id].on = c.checked; chefRender(); });
+  $("chef-x").addEventListener("click", chefClose);
+  $("chef-save").addEventListener("click", function () { try { localStorage.setItem("sb-plan", JSON.stringify(draft)); } catch (e) {} history.replaceState(null, "", location.pathname); location.reload(); });
+  function chefHash() { if (location.hash === "#chef") chefOpen(); } addEventListener("hashchange", chefHash); chefHash();
+
   // booking links: #buchen-shop1 opens the booking with that shop already chosen
   function fromHash() { var m = /^#buchen-(.+)$/.exec(location.hash); if (!m) return; var i = L.map(function (l) { return l.id; }).indexOf(m[1]); if (i < 0) return;
     setLoc(i); go(1); $("buchen").scrollIntoView(); }
   addEventListener("hashchange", fromHash); fromHash();
+  if (L.length === 1) { setLoc(0); document.querySelector('#prog div').textContent = "1 " + L[0].name; }
+  var goOrig = go; go = function (n) { goOrig(L.length === 1 && n === 0 ? 1 : n); };
+  if (L.length === 1 && !/^#buchen-/.test(location.hash)) go(0);
 
   // ---------- logo: crown, crossed straight razors, chain ring, blackletter name ----------
   function razor(rot) { return '<g transform="rotate(' + rot + ' 200 200)"><rect x="70" y="190" width="150" height="22" rx="4" fill="url(#gChrome)" stroke="#111" stroke-width="2"/><path d="M70 190 h150 l-8 -6 h-134z" fill="#fff" opacity=".5"/><rect x="215" y="192" width="120" height="18" rx="9" fill="#111" stroke="url(#gGold)" stroke-width="3"/><circle cx="222" cy="201" r="5" fill="url(#gGold)"/></g>'; }
@@ -628,7 +675,7 @@ var SHOP = {
         '<text x="760" y="560" font-family="Permanent Marker,cursive" font-size="30" fill="#c1121f" opacity=".9" transform="rotate(6 760 560)">fresh oder gar nicht</text>' +
         '<g class="hot" data-act="book"><rect class="hl" x="322" y="390" width="356" height="180" rx="16" fill="none" stroke="#f3d77a" stroke-width="3" stroke-dasharray="10 8"/>' +
         '<rect x="340" y="405" width="320" height="150" rx="12" fill="#0a0a0a" stroke="#333" stroke-width="4"/>' +
-        '<text class="neon" x="500" y="470" text-anchor="middle" font-family="Anton,sans-serif" font-size="54" letter-spacing="8" fill="none" stroke="#ff2d55" stroke-width="4" filter="url(#fGlow)">OPEN 24/7</text>' +
+        '<text class="neon" x="500" y="470" text-anchor="middle" font-family="Anton,sans-serif" font-size="54" letter-spacing="8" fill="none" stroke="#ff2d55" stroke-width="4" filter="url(#fGlow)">OPEN ' + S.open[0].slice(0, 2) + '–' + S.open[1].slice(0, 2) + '</text>' +
         '<text x="500" y="528" text-anchor="middle" font-family="UnifrakturCook,serif" font-weight="700" font-size="44" fill="#f3d77a" filter="url(#fGlow)">Stuhl buchen ↗</text></g>';
     },
     function () { // stations: mirrors with bulbs, chairs, tools
@@ -639,20 +686,17 @@ var SHOP = {
       o += '<g class="hot" data-act="book"><rect class="hl" x="160" y="380" width="680" height="300" rx="18" fill="rgba(243,215,122,.06)" stroke="#f3d77a" stroke-width="3" stroke-dasharray="10 8"/>' + chair(260) + chair(740) + '</g>';
       return o + pole(60, 170) + pole(940, 170);
     },
-    function () { // hall of fame: his work in gold frames
-      var o = '<rect width="1000" height="' + VH + '" fill="url(#pWood)"/><text x="500" y="92" text-anchor="middle" font-family="UnifrakturCook,serif" font-weight="700" font-size="76" fill="url(#gGold)" stroke="#000" stroke-width="2" paint-order="stroke">Hall of Fame</text>';
-      o += '<path d="M90 120 Q500 190 910 120" fill="none" stroke="url(#gGold)" stroke-width="10" stroke-dasharray="18 6" stroke-linecap="round"/>';
-      var pos = [[110, 170], [410, 160], [710, 170], [110, 420], [410, 410], [710, 420]];
-      W.slice(0, 6).forEach(function (w, i) { var x = pos[i][0], y = pos[i][1];
-        o += '<g class="hot" data-act="work" data-i="' + i + '"><rect x="' + (x - 8) + '" y="' + (y - 8) + '" width="196" height="216" fill="url(#gGold)" stroke="#000" stroke-width="3"/>' +
-          '<clipPath id="cb' + i + '"><rect x="' + x + '" y="' + y + '" width="90" height="200"/></clipPath><clipPath id="ca' + i + '"><rect x="' + (x + 90) + '" y="' + y + '" width="90" height="200"/></clipPath>' +
-          (w.b ? '<image clip-path="url(#cb' + i + ')" href="img/' + esc(w.b) + '" x="' + x + '" y="' + y + '" width="180" height="200" preserveAspectRatio="xMidYMid slice"/>' : '<rect x="' + x + '" y="' + y + '" width="90" height="200" fill="#121110"/>') +
-          (w.src ? '<image clip-path="url(#ca' + i + ')" href="img/' + esc(w.src) + '" x="' + x + '" y="' + y + '" width="180" height="200" preserveAspectRatio="xMidYMid slice"/>' : '<rect x="' + (x + 90) + '" y="' + y + '" width="90" height="200" fill="#1d1912"/>') +
-          '<text x="' + (x + 45) + '" y="' + (y + 24) + '" text-anchor="middle" font-family="Anton,sans-serif" font-size="13" letter-spacing="2" fill="#bdb6a8">VORHER</text><text x="' + (x + 135) + '" y="' + (y + 24) + '" text-anchor="middle" font-family="Anton,sans-serif" font-size="13" letter-spacing="2" fill="#f3d77a">NACHHER</text>' +
-          '<rect x="' + (x + 88) + '" y="' + y + '" width="4" height="164" fill="#f3d77a"/><circle cx="' + (x + 90) + '" cy="' + (y + 90) + '" r="15" fill="url(#gGold)" stroke="#000" stroke-width="2"/><text x="' + (x + 90) + '" y="' + (y + 96) + '" text-anchor="middle" font-size="16" fill="#140f02">⇆</text>' +
-          '<rect x="' + x + '" y="' + (y + 164) + '" width="180" height="36" fill="rgba(0,0,0,.75)"/><text x="' + (x + 90) + '" y="' + (y + 189) + '" text-anchor="middle" font-family="UnifrakturCook,serif" font-weight="700" font-size="20" fill="#f3d77a">' + esc(w.t.slice(0, 18)) + '</text>' +
-          '<rect class="hl" x="' + (x - 14) + '" y="' + (y - 14) + '" width="208" height="228" fill="none" stroke="#fff" stroke-width="3"/></g>'; });
-      return o;
+    function () { // "Das Revier": the shops he works in, with their days
+      var o = '<rect width="1000" height="' + VH + '" fill="url(#pBrick)"/><text x="500" y="150" text-anchor="middle" font-family="Permanent Marker,cursive" font-size="72" fill="#f4efe6" stroke="#000" stroke-width="10" paint-order="stroke" transform="rotate(-3 500 150)" filter="url(#fRough)">DAS REVIER</text>';
+      var SHD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], n = L.length, w = n > 1 ? 380 : 460, gap = 60, x0 = (1000 - (n * w + (n - 1) * gap)) / 2;
+      L.forEach(function (l, i) { var x = x0 + i * (w + gap), y = 190, ds = [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return l.hours[d]; }).map(function (d) { return SHD[d]; }).join(" · ") || "—";
+        o += '<g class="hot" data-act="shops"><rect x="' + (x + w / 2 - 6) + '" y="' + (y + 210) + '" width="12" height="260" fill="url(#gChrome)"/>' +
+          '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="220" rx="14" fill="#0b0a08" stroke="url(#gGold)" stroke-width="10"/>' +
+          '<text x="' + (x + w / 2) + '" y="' + (y + 78) + '" text-anchor="middle" font-family="UnifrakturCook,serif" font-weight="700" font-size="56" fill="url(#gGold)">' + esc(l.name) + '</text>' +
+          '<text x="' + (x + w / 2) + '" y="' + (y + 126) + '" text-anchor="middle" font-family="Anton,sans-serif" font-size="30" letter-spacing="3" fill="#f4efe6">' + ds + '</text>' +
+          '<text class="neon" x="' + (x + w / 2) + '" y="' + (y + 180) + '" text-anchor="middle" font-family="Anton,sans-serif" font-size="30" letter-spacing="4" fill="none" stroke="#ff2d55" stroke-width="2" filter="url(#fGlow)">OFFEN ' + S.open[0] + '–' + S.open[1] + '</text>' +
+          '<rect class="hl" x="' + (x - 12) + '" y="' + (y - 12) + '" width="' + (w + 24) + '" height="244" rx="18" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/></g>'; });
+      return o + '<text x="500" y="640" text-anchor="middle" font-family="Permanent Marker,cursive" font-size="28" fill="#f3d77a" opacity=".85">' + esc(S.city) + '</text>';
     },
     function () { // the menu board + window to the street
       var o = '<rect width="1000" height="' + VH + '" fill="url(#pBrick)"/>';
@@ -682,6 +726,7 @@ var SHOP = {
       if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && r.width * r.height < area) { best = el; area = r.width * r.height; } }); return best; }
   function act(el) { var a = el.dataset.act; if (a === "book") $("buchen").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
     else if (a === "prices") $("preise").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    else if (a === "shops") $("zeiten").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
     else if (a === "work") { cat = "Alle"; chips(); grid(); lbOpen(+el.dataset.i); } }
   var st = $("studio");
   st.addEventListener("click", function (e) { if (moved) return; var el = pickAt(e.clientX, e.clientY); if (el) act(el); });
