@@ -165,6 +165,14 @@ h2 em{font-style:normal;background:var(--gold);-webkit-background-clip:text;back
 .dd button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--mut);font-weight:700}
 .dd button[aria-pressed="true"]{background:var(--gold);color:#140f02;border-color:#f3d77a}.dd button:disabled{opacity:.3}
 .chefp .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.ct{font:400 1.3rem var(--disp);text-transform:uppercase;margin:22px 0 4px}.cn{color:var(--mut);font-size:.85rem;margin-bottom:10px}
+.cdays{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.cdays button{flex:none;min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:600 .8rem var(--font);text-align:left}
+.cdays button small{display:block;color:var(--mut);font-size:.68rem;margin:0}.cdays button[aria-pressed="true"]{border-color:#f3d77a;background:rgba(212,175,55,.15)}
+.cslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px}
+.cslots button{min-height:48px;padding:6px 10px;border-radius:8px;border:1px dashed #3a3630;background:transparent;color:var(--mut);text-align:left;font:600 .82rem var(--font)}
+.cslots button small{display:block;font-weight:500;font-size:.72rem;margin:0;color:inherit;opacity:.8}
+.cslots .bk{border:1px solid #f3d77a;background:rgba(212,175,55,.16);color:var(--fg)}.cslots .bl{border:1px solid #7d1a1f;background:rgba(193,18,31,.18);color:#f3b7bb}
+.cslots .cv{border-style:solid;border-color:#3a3630;background:rgba(212,175,55,.06);color:#8a826f}.cslots button:disabled{opacity:.35}
 .chefp small{display:block;color:#7d7973;font-size:.78rem;margin-top:12px}
 /* before/after in every frame */
 .wk{cursor:default}.wk .cmp{border:0;border-radius:0;aspect-ratio:auto}
@@ -435,8 +443,10 @@ footer ul{list-style:none;display:grid;gap:8px}footer a:hover{color:var(--fg)}
 <div class="lb" id="chef" hidden role="dialog" aria-modal="true" aria-label="Wochenplan">
   <div class="chefp"><h3>Wochenplan</h3><p>Tipp die Tage an, an denen du in diesem Shop bist. Ein Tag gehört immer nur zu einem Shop. Shop ausschalten = Kunden sehen und buchen ihn nicht mehr.</p>
     <div id="chef-list"></div>
+    <h4 class="ct">Termine</h4><p class="cn">Tipp auf einen Termin = absagen (Zeit wird wieder frei). Tipp auf eine freie Zeit = blockieren (Pause, privat). Nochmal tippen = wieder frei.</p>
+    <div class="cdays" id="chef-days"></div><div class="cslots" id="chef-slots"></div>
     <div class="row"><button type="button" class="btn ghost sm" id="chef-x">Abbrechen</button><button type="button" class="btn sm" id="chef-save">Speichern</button></div>
-    <small>Vorschau: wird nur auf diesem Gerät gespeichert. Mit der Datenbank gilt es sofort für alle Kunden.</small></div>
+    <small>Vorschau: wird nur auf diesem Gerät gespeichert, die Termine hier sind Beispiele. Mit der Datenbank gilt alles sofort für alle Kunden.</small></div>
 </div>
 <a href="#buchen" class="btn fab">Termin buchen</a>
 <div class="preview" id="preview">Vorschau · Platzhalter-Daten</div>
@@ -598,8 +608,25 @@ var SHOP = {
   $("b-svc").innerHTML = S.services.map(function (s, i) { return '<button type="button" class="opt" data-i="' + i + '" aria-pressed="false"><span>' + esc(s.n) + '<small>ca. ' + s.t + ' Min</small></span><b>' + s.p + cur + '</b></button>'; }).join("");
   $("b-svc").addEventListener("click", function (e) { var b = e.target.closest(".opt"); if (!b) return; B.svc = S.services[+b.dataset.i]; pick(this, b); setTimeout(function () { go(2); }, 180); });
   var DAYS = []; for (var i = 0; i < S.daysAhead; i++) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); DAYS.push(d); }
-  function slots(day) { var h = B.loc.hours[day.getDay()]; if (!h) return []; var a = toM(h[0]), z = toM(h[1]) - B.svc.t, out = [], isToday = day.toDateString() === new Date().toDateString(), nowM = new Date().getHours() * 60 + new Date().getMinutes();
-    for (var m = a; m <= z; m += S.slot) out.push({ m: m, lbl: String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"), taken: S.preview && (day.getDate() * 13 + (m / 30) * 7) % 5 === 0 || (isToday && m <= nowM + 30) });
+  // ---------- bookings & blocked times (demo: this device only; later: the database) ----------
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function hhmm(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+  function load(k, def) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? def : v; } catch (e) { return def; } }
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var BOOKS = load("sb-books", null), BLOCKS = load("sb-blocks", {});
+  if (!BOOKS) { BOOKS = []; if (S.preview) { // example bookings so the demo shows booked and full days
+      var nm = ["Ali", "Jonas", "Mehmet", "Luca", "Kevin", "Samir", "Tim", "Yusuf"], full = false;
+      for (var q = 1; q < 15; q++) { var dd = new Date(); dd.setHours(0, 0, 0, 0); dd.setDate(dd.getDate() + q);
+        L.forEach(function (l) { var h = l.hours[dd.getDay()]; if (!h) return; var a = toM(h[0]), z = toM(h[1]), fillAll = !full && q > 2;
+          if (fillAll) full = true;
+          for (var m = a, k = 0; m + 30 <= z; m += 30, k++) if (fillAll || (q * 7 + k * 3) % 4 === 0) BOOKS.push({ id: "d" + q + l.id + m, loc: l.id, d: ymd(dd), m: m, t: 30, n: "Haarschnitt", name: nm[(q + k) % nm.length] + " (Demo)" }); }); }
+      store("sb-books", BOOKS); } }
+  function busy(loc, d, m, t) {
+    for (var i = 0; i < BOOKS.length; i++) { var b = BOOKS[i]; if (b.loc === loc && b.d === d && m < b.m + b.t && b.m < m + t) return b; }
+    for (var k in BLOCKS) { var p = k.split("|"); if (p[0] === loc && p[1] === d && m < +p[2] + S.slot && +p[2] < m + t) return "block"; }
+    return null; }
+  function slots(day) { var h = B.loc.hours[day.getDay()]; if (!h) return []; var a = toM(h[0]), z = toM(h[1]) - B.svc.t, out = [], isToday = day.toDateString() === new Date().toDateString(), nowM = new Date().getHours() * 60 + new Date().getMinutes(), d = ymd(day);
+    for (var m = a; m <= z; m += S.slot) out.push({ m: m, lbl: hhmm(m), taken: !!busy(B.loc.id, d, m, B.svc.t) || (isToday && m <= nowM + 30) });
     return out; }
   function days() { var l = B.loc;
     $("b-days").innerHTML = DAYS.map(function (d, i) { var off = !slots(d).some(function (x) { return !x.taken; }); return '<button type="button" class="day" data-i="' + i + '"' + (off ? " disabled" : "") + ' aria-pressed="false"><small>' + DN[d.getDay()].slice(0, 2) + '</small><b>' + d.getDate() + '</b><small>' + d.toLocaleDateString("de-DE", { month: "short" }) + '</small></button>'; }).join(""); }
@@ -613,6 +640,7 @@ var SHOP = {
     [n, t].forEach(function (f) { f.style.borderColor = f.value.trim() ? "" : "var(--red)"; if (!f.value.trim() && !bad) bad = f; });
     if (!bad && !ok.checked) { bad = ok; ok.parentNode.style.color = "var(--acc2)"; }
     if (bad) { bad.focus(); return; }
+    BOOKS.push({ id: "b" + Date.now(), loc: B.loc.id, d: ymd(B.day), m: toM(B.time), t: B.svc.t, n: B.svc.n, name: n.value.trim(), tel: t.value.trim() }); store("sb-books", BOOKS);
     $("b-done").textContent = "Danke " + n.value.trim().split(" ")[0] + "! " + B.svc.n + " am " + when() + " in " + B.loc.name + ".";
     go(5); });
   $("b-again").addEventListener("click", function () { document.querySelector('.pane[data-p="0"] h3').textContent = "Welcher Shop?"; B = { loc: null, svc: null, day: null, time: null }; $("b-form").reset(); document.querySelectorAll("#booking [aria-pressed]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); go(0); });
@@ -622,7 +650,23 @@ var SHOP = {
     $("chef-list").innerHTML = ALL.map(function (l, i) { var p = draft[l.id];
       return '<div class="cs' + (p.on ? "" : " off") + '"><header><b>' + esc(l.name) + '</b><label class="sw"><input type="checkbox" data-on="' + l.id + '"' + (p.on ? " checked" : "") + '> ' + (p.on ? "Aktiv" : "Aus") + '</label></header><div class="dd">' +
         SD.map(function (d, k) { return '<button type="button" data-s="' + l.id + '" data-d="' + d + '" aria-pressed="' + (p.days.indexOf(d) >= 0) + '"' + (p.on ? "" : " disabled") + '>' + SH[k] + "</button>"; }).join("") + "</div></div>"; }).join(""); }
-  function chefOpen() { draft = {}; ALL.forEach(function (l) { draft[l.id] = { on: l.active !== false, days: l.days.slice() }; }); chefRender(); $("chef").hidden = false; document.body.style.overflow = "hidden"; }
+  var cDay = 0, CD = [];
+  function chefDays() { CD = []; for (var q = 0; q < 14 && CD.length < 12; q++) { var dd = new Date(); dd.setHours(0, 0, 0, 0); dd.setDate(dd.getDate() + q); L.forEach(function (l) { if (l.hours[dd.getDay()]) CD.push({ day: dd, l: l }); }); }
+    $("chef-days").innerHTML = CD.map(function (c, i) { return '<button type="button" data-cd="' + i + '" aria-pressed="' + (i === cDay) + '">' + (i === 0 && c.day.toDateString() === new Date().toDateString() ? "Heute" : DN[c.day.getDay()].slice(0, 2) + " " + c.day.getDate() + "." + (c.day.getMonth() + 1) + ".") + "<small>" + esc(c.l.name) + "</small></button>"; }).join("") || '<p class="cn">Keine Arbeitstage eingestellt.</p>';
+    chefSlots(); }
+  function chefSlots() { var c = CD[cDay]; if (!c) { $("chef-slots").innerHTML = ""; return; } var h = c.l.hours[c.day.getDay()], d = ymd(c.day), o = "";
+    for (var m = toM(h[0]); m < toM(h[1]); m += S.slot) { var b = busy(c.l.id, d, m, S.slot);
+      if (b === "block") o += '<button type="button" class="bl" data-m="' + m + '">' + hhmm(m) + "<small>Blockiert · tippen = frei</small></button>";
+      else if (b && b.m === m) o += '<button type="button" class="bk" data-m="' + m + '" data-b="' + esc(b.id) + '">' + hhmm(m) + " · " + esc(b.name) + "<small>" + esc(b.n) + (b.tel ? " · " + esc(b.tel) : "") + "</small></button>";
+      else if (b) o += '<button type="button" class="cv" disabled>' + hhmm(m) + "<small>gehört zu " + hhmm(b.m) + "</small></button>";
+      else o += '<button type="button" data-m="' + m + '">' + hhmm(m) + "<small>frei</small></button>"; }
+    $("chef-slots").innerHTML = o; }
+  $("chef-days").addEventListener("click", function (e) { var b = e.target.closest("[data-cd]"); if (!b) return; cDay = +b.dataset.cd; chefDays(); });
+  $("chef-slots").addEventListener("click", function (e) { var b = e.target.closest("button[data-m]"); if (!b) return; var c = CD[cDay], d = ymd(c.day), k = c.l.id + "|" + d + "|" + b.dataset.m;
+    if (b.dataset.b) { var bk = BOOKS.filter(function (x) { return x.id === b.dataset.b; })[0]; if (!confirm("Termin von " + bk.name + " um " + hhmm(bk.m) + " absagen? Die Zeit wird wieder frei.")) return; BOOKS = BOOKS.filter(function (x) { return x.id !== bk.id; }); store("sb-books", BOOKS); }
+    else if (BLOCKS[k]) { delete BLOCKS[k]; store("sb-blocks", BLOCKS); } else { BLOCKS[k] = 1; store("sb-blocks", BLOCKS); }
+    chefSlots(); });
+  function chefOpen() { cDay = 0; chefDays(); draft = {}; ALL.forEach(function (l) { draft[l.id] = { on: l.active !== false, days: l.days.slice() }; }); chefRender(); $("chef").hidden = false; document.body.style.overflow = "hidden"; }
   function chefClose() { $("chef").hidden = true; document.body.style.overflow = ""; if (location.hash === "#chef") history.replaceState(null, "", location.pathname); }
   $("chef-list").addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (!b) return; var id = b.dataset.s, d = +b.dataset.d, on = draft[id].days.indexOf(d) < 0;
     if (on) { Object.keys(draft).forEach(function (k) { draft[k].days = draft[k].days.filter(function (x) { return x !== d; }); }); draft[id].days.push(d); } else draft[id].days = draft[id].days.filter(function (x) { return x !== d; });
