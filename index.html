@@ -154,6 +154,14 @@ h2 em{font-style:normal;background:var(--gold);-webkit-background-clip:text;back
 .lb-bot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:14px}
 .lb-bot h3{font:400 1.8rem/1 var(--disp);text-transform:uppercase}.lb-bot small{color:var(--acc2);letter-spacing:.14em;text-transform:uppercase;font-size:.72rem}
 @media(max-width:600px){.lb-mid{grid-template-columns:1fr}.lb-n{display:none}.pf{columns:2 140px;column-gap:10px}.wk{margin-bottom:10px}.wk .cap b{font-size:1rem}.wk .cap i{display:none}}
+/* before/after in every frame */
+.wk{cursor:default}.wk .cmp{border:0;border-radius:0;aspect-ratio:auto}
+.wk .cmp .tag{top:10px;font-size:.56rem;padding:4px 8px;letter-spacing:.1em}.wk .cmp .tl{left:10px}.wk .cmp .tr{right:10px}.wk .cap{padding-right:58px}
+.wk .open{position:absolute;right:10px;bottom:12px;z-index:7;width:40px;height:40px;border-radius:50%;border:1px solid #5a4a20;background:rgba(0,0,0,.65);color:var(--acc2);font-size:1rem;cursor:pointer}
+.wk .cap{pointer-events:none;z-index:6}
+body .cmp .tag{pointer-events:none}body .cmp .knob{background:var(--gold);color:#140f02;pointer-events:none}body .cmp .bar{background:#f3d77a;box-shadow:0 0 10px rgba(243,215,122,.6)}
+.lb-img .cmp{width:min(560px,86vw);max-height:calc(100svh - 190px);aspect-ratio:4/5;height:auto}
+.slidehint{font:400 .95rem var(--tag);color:var(--acc2);margin:-12px 0 20px}
 /* before/after */
 .ba{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .cmp{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;border:1px solid var(--line);user-select:none;touch-action:pan-y;--x:50%}
@@ -276,7 +284,7 @@ footer ul{list-style:none;display:grid;gap:8px}footer a:hover{color:var(--fg)}
   </div>
 </header>
 <nav class="mnav" id="mnav" aria-label="Mobile Navigation">
-  <a href="#preise">Preise</a><a href="#galerie">Portfolio</a><a href="#vorher-nachher">Vorher / Nachher</a><a href="#zeiten">Shops &amp; Zeiten</a><a href="#faq">FAQ</a>
+  <a href="#preise">Preise</a><a href="#galerie">Portfolio</a><a href="#zeiten">Shops &amp; Zeiten</a><a href="#faq">FAQ</a>
   <a href="#buchen" class="btn">Termin buchen</a>
 </nav>
 
@@ -316,19 +324,14 @@ footer ul{list-style:none;display:grid;gap:8px}footer a:hover{color:var(--fg)}
 
   <section id="galerie" style="padding-top:0">
     <div class="wrap">
-      <div class="sh reveal"><h2>Hall of<br><em>Fame</em></h2><p>Echte Schnitte aus dem Stuhl. Tipp auf ein Bild, um es groß zu sehen, und buch genau diesen Look.</p></div>
+      <div class="sh reveal"><h2>Hall of<br><em>Fame</em></h2><p>Echte Schnitte aus dem Stuhl, jedes Mal vorher und nachher. Mit ⤢ siehst du es groß und kannst genau diesen Look buchen.</p></div>
+      <p class="slidehint reveal">⇆ Jedes Bild: nach rechts ziehen = Vorher, nach links = Nachher</p>
       <div class="chips reveal" id="chips" role="toolbar" aria-label="Nach Stil filtern"></div>
       <div class="pf reveal" id="pf"></div>
       <p class="hint">Mehr frische Schnitte jede Woche auf <a data-c="igLink" target="_blank" rel="noopener" style="color:var(--acc2)">Instagram</a>.</p>
     </div>
   </section>
 
-  <section id="vorher-nachher" style="padding-top:0">
-    <div class="wrap">
-      <div class="sh reveal"><h2>Vorher /<br><em>Nachher</em></h2><p>Regler ziehen und den Unterschied sehen.</p></div>
-      <div class="ba reveal" id="ba"></div>
-    </div>
-  </section>
 
   <section id="buchen" class="book">
     <div class="wrap bk">
@@ -444,19 +447,18 @@ var SHOP = {
   ],
   slot: 30,         // minutes between start times
   daysAhead: 21,    // how far ahead people can book
-  // his work: photo file in the folder "img" (empty = placeholder), title, style, and which service it books (number in the list above, 0 = first)
+  // his work: b = BEFORE photo, src = AFTER photo (files in the folder "img"; empty = placeholder), title, style, and which service it books (number in the list above, 0 = first)
   work: [
-    { src: "", t: "Skin Fade mit Textur", cat: "Fade", svc: 1, h: 5 },
-    { src: "", t: "Low Taper", cat: "Taper", svc: 0, h: 4 },
-    { src: "", t: "Bart mit Messer-Kontur", cat: "Bart", svc: 3, h: 4 },
-    { src: "", t: "Mid Fade & Crop", cat: "Fade", svc: 1, h: 4 },
-    { src: "", t: "Freestyle Design", cat: "Designs", svc: 1, h: 5 },
-    { src: "", t: "Fade & Vollbart", cat: "Bart", svc: 2, h: 5 },
-    { src: "", t: "Burst Fade", cat: "Fade", svc: 1, h: 4 },
-    { src: "", t: "Kids Cut", cat: "Kids", svc: 5, h: 4 },
-    { src: "", t: "Taper mit Line-up", cat: "Taper", svc: 4, h: 5 }
+    { b: "", src: "", t: "Skin Fade mit Textur", cat: "Fade", svc: 1, h: 5 },
+    { b: "", src: "", t: "Low Taper", cat: "Taper", svc: 0, h: 4 },
+    { b: "", src: "", t: "Bart mit Messer-Kontur", cat: "Bart", svc: 3, h: 4 },
+    { b: "", src: "", t: "Mid Fade & Crop", cat: "Fade", svc: 1, h: 4 },
+    { b: "", src: "", t: "Freestyle Design", cat: "Designs", svc: 1, h: 5 },
+    { b: "", src: "", t: "Fade & Vollbart", cat: "Bart", svc: 2, h: 5 },
+    { b: "", src: "", t: "Burst Fade", cat: "Fade", svc: 1, h: 4 },
+    { b: "", src: "", t: "Kids Cut", cat: "Kids", svc: 5, h: 4 },
+    { b: "", src: "", t: "Taper mit Line-up", cat: "Taper", svc: 4, h: 5 }
   ],
-  beforeAfter: [["", ""], ["", ""]]
 };
 // ==============================================================================
 (function () {
@@ -525,33 +527,32 @@ var SHOP = {
 
   // portfolio: filter by style, full-screen view, book this look
   var W = S.work, CATS = ["Alle"].concat(W.map(function (w) { return w.cat; }).filter(function (c, i, a) { return a.indexOf(c) === i; })), cat = "Alle", shown = [], lbI = 0;
-  function tile(w) { return w.src ? '<img class="im" src="img/' + esc(w.src) + '" alt="' + esc(w.t) + '" loading="lazy">' : '<div class="im pl" style="height:' + (w.h || 4) * 56 + 'px">Foto folgt</div>'; }
+  // one frame = before + after: drag right to see the before, drag left to see the after
+  function cmp(w, style) {
+    var im = function (src, cls, lbl) { return src ? '<img src="img/' + esc(src) + '" alt="' + esc(w.t) + " " + lbl + '" style="object-fit:cover" loading="lazy">' : '<div class="' + cls + '">' + lbl + " Foto</div>"; };
+    return '<div class="cmp" style="' + (style || "") + '"><div class="l">' + im(w.b, "ph-b", "Vorher") + '</div><div class="r">' + im(w.src, "ph-a", "Nachher") + '</div><span class="tag tl">Vorher</span><span class="tag tr">Nachher</span><div class="bar"></div><div class="knob" aria-hidden="true">⇆</div><input type="range" min="0" max="100" value="50" aria-label="' + esc(w.t) + ': nach rechts Vorher, nach links Nachher"></div>';
+  }
+  document.addEventListener("input", function (e) { if (e.target.matches(".cmp input")) e.target.parentNode.style.setProperty("--x", e.target.value + "%"); });
+  function tile(w) { return cmp(w, "height:" + (w.h || 4) * 64 + "px"); }
   function chips() { $("chips").innerHTML = CATS.map(function (c) { var n = c === "Alle" ? W.length : W.filter(function (w) { return w.cat === c; }).length; return '<button type="button" class="chip" data-c="' + esc(c) + '" aria-pressed="' + (c === cat) + '">' + esc(c) + "<span>" + n + "</span></button>"; }).join(""); }
   function grid() { shown = W.filter(function (w) { return cat === "Alle" || w.cat === cat; });
-    $("pf").innerHTML = shown.map(function (w, i) { return '<button type="button" class="wk" data-i="' + i + '" aria-label="' + esc(w.t) + ' ansehen">' + tile(w) + '<span class="cap"><span><small>' + esc(w.cat) + "</small><b>" + esc(w.t) + "</b></span><i>↗</i></span></button>"; }).join(""); }
+    $("pf").innerHTML = shown.map(function (w, i) { return '<div class="wk" data-i="' + i + '">' + tile(w) + '<button type="button" class="open" data-i="' + i + '" aria-label="' + esc(w.t) + ' groß ansehen">⤢</button><span class="cap"><span><small>' + esc(w.cat) + "</small><b>" + esc(w.t) + "</b></span></span></div>"; }).join(""); }
   $("chips").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (!b) return; cat = b.dataset.c; chips(); grid(); });
   chips(); grid();
   function lbShow(i) { lbI = (i + shown.length) % shown.length; var w = shown[lbI];
-    $("lb-img").innerHTML = w.src ? '<img src="img/' + esc(w.src) + '" alt="' + esc(w.t) + '">' : '<div class="pl" style="display:grid;place-items:center;background:repeating-linear-gradient(135deg,#151518 0 14px,#18181c 14px 28px);color:#5d5a55">Foto folgt</div>';
+    $("lb-img").innerHTML = cmp(w);
     $("lb-t").textContent = w.t; $("lb-cat").textContent = w.cat; $("lb-count").textContent = (lbI + 1) + " / " + shown.length; }
   var lastFocus = null;
   function lbOpen(i) { lastFocus = document.activeElement; lbShow(i); $("lb").hidden = false; document.body.style.overflow = "hidden"; $("lb-x").focus(); }
   function lbClose() { $("lb").hidden = true; document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }
-  $("pf").addEventListener("click", function (e) { var b = e.target.closest(".wk"); if (b) lbOpen(+b.dataset.i); });
+  $("pf").addEventListener("click", function (e) { var b = e.target.closest(".open"); if (b) lbOpen(+b.dataset.i); });
   $("lb-x").addEventListener("click", lbClose);
   $("lb-prev").addEventListener("click", function () { lbShow(lbI - 1); }); $("lb-next").addEventListener("click", function () { lbShow(lbI + 1); });
-  $("lb").addEventListener("click", function (e) { if (e.target === $("lb") || e.target.classList.contains("lb-img")) lbClose(); });
+  $("lb").addEventListener("click", function (e) { if (e.target === $("lb")) lbClose(); });
   addEventListener("keydown", function (e) { if ($("lb").hidden) return; if (e.key === "Escape") lbClose(); if (e.key === "ArrowLeft") lbShow(lbI - 1); if (e.key === "ArrowRight") lbShow(lbI + 1); });
-  var sx = null; $("lb").addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  var sx = null; $("lb").addEventListener("touchstart", function (e) { sx = e.target.closest(".cmp") ? null : e.touches[0].clientX; }, { passive: true });
   $("lb").addEventListener("touchend", function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) lbShow(lbI + (dx < 0 ? 1 : -1)); sx = null; });
   $("lb-book").addEventListener("click", function () { window.__lookSvc = shown[lbI].svc; lbClose(); if (window.__bookLook) window.__bookLook(); });
-
-  // before / after sliders
-  $("ba").innerHTML = S.beforeAfter.map(function (p, i) {
-    var im = function (src, cls, lbl) { return src ? '<img src="img/' + src + '" alt="' + lbl + '" style="object-fit:cover">' : '<div class="' + cls + '">' + lbl + ' Foto</div>'; };
-    return '<div class="cmp"><div class="l">' + im(p[0], "ph-b", "Vorher") + '</div><div class="r">' + im(p[1], "ph-a", "Nachher") + '</div><span class="tag tl">Vorher</span><span class="tag tr">Nachher</span><div class="bar"></div><div class="knob" aria-hidden="true">⇆</div><input type="range" min="0" max="100" value="50" aria-label="Vorher Nachher Regler ' + (i + 1) + '"></div>';
-  }).join("");
-  document.querySelectorAll(".cmp input").forEach(function (r) { r.addEventListener("input", function () { r.parentNode.style.setProperty("--x", r.value + "%"); }); });
 
   // booking: shop → service → day → time → details
   var B = { loc: null, svc: null, day: null, time: null }, step = 0;
@@ -644,7 +645,11 @@ var SHOP = {
       var pos = [[110, 170], [410, 160], [710, 170], [110, 420], [410, 410], [710, 420]];
       W.slice(0, 6).forEach(function (w, i) { var x = pos[i][0], y = pos[i][1];
         o += '<g class="hot" data-act="work" data-i="' + i + '"><rect x="' + (x - 8) + '" y="' + (y - 8) + '" width="196" height="216" fill="url(#gGold)" stroke="#000" stroke-width="3"/>' +
-          (w.src ? '<image href="img/' + esc(w.src) + '" x="' + x + '" y="' + y + '" width="180" height="200" preserveAspectRatio="xMidYMid slice"/>' : '<rect x="' + x + '" y="' + y + '" width="180" height="200" fill="#151310"/><text x="' + (x + 90) + '" y="' + (y + 105) + '" text-anchor="middle" font-family="Anton,sans-serif" font-size="16" letter-spacing="3" fill="#5d5547">FOTO FOLGT</text>') +
+          '<clipPath id="cb' + i + '"><rect x="' + x + '" y="' + y + '" width="90" height="200"/></clipPath><clipPath id="ca' + i + '"><rect x="' + (x + 90) + '" y="' + y + '" width="90" height="200"/></clipPath>' +
+          (w.b ? '<image clip-path="url(#cb' + i + ')" href="img/' + esc(w.b) + '" x="' + x + '" y="' + y + '" width="180" height="200" preserveAspectRatio="xMidYMid slice"/>' : '<rect x="' + x + '" y="' + y + '" width="90" height="200" fill="#121110"/>') +
+          (w.src ? '<image clip-path="url(#ca' + i + ')" href="img/' + esc(w.src) + '" x="' + x + '" y="' + y + '" width="180" height="200" preserveAspectRatio="xMidYMid slice"/>' : '<rect x="' + (x + 90) + '" y="' + y + '" width="90" height="200" fill="#1d1912"/>') +
+          '<text x="' + (x + 45) + '" y="' + (y + 24) + '" text-anchor="middle" font-family="Anton,sans-serif" font-size="13" letter-spacing="2" fill="#bdb6a8">VORHER</text><text x="' + (x + 135) + '" y="' + (y + 24) + '" text-anchor="middle" font-family="Anton,sans-serif" font-size="13" letter-spacing="2" fill="#f3d77a">NACHHER</text>' +
+          '<rect x="' + (x + 88) + '" y="' + y + '" width="4" height="164" fill="#f3d77a"/><circle cx="' + (x + 90) + '" cy="' + (y + 90) + '" r="15" fill="url(#gGold)" stroke="#000" stroke-width="2"/><text x="' + (x + 90) + '" y="' + (y + 96) + '" text-anchor="middle" font-size="16" fill="#140f02">⇆</text>' +
           '<rect x="' + x + '" y="' + (y + 164) + '" width="180" height="36" fill="rgba(0,0,0,.75)"/><text x="' + (x + 90) + '" y="' + (y + 189) + '" text-anchor="middle" font-family="UnifrakturCook,serif" font-weight="700" font-size="20" fill="#f3d77a">' + esc(w.t.slice(0, 18)) + '</text>' +
           '<rect class="hl" x="' + (x - 14) + '" y="' + (y - 14) + '" width="208" height="228" fill="none" stroke="#fff" stroke-width="3"/></g>'; });
       return o;
