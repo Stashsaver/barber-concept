@@ -251,7 +251,7 @@ footer ul{list-style:none;display:grid;gap:8px}footer a:hover{color:var(--fg)}
 .lc .ph0{color:#7d7973;font-style:italic}
 @media(max-width:760px){.locs{grid-template-columns:1fr}}
 .hint{margin-top:16px;font-size:.82rem;color:#7d7973}
-.share{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.share{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,560px));gap:12px}
 .sl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:10px}
 .sl small{color:var(--mut);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase}.sl code{font:500 .8rem/1.4 ui-monospace,monospace;color:var(--acc2);overflow-wrap:anywhere}
 @media(max-width:860px){.share{grid-template-columns:1fr}}
@@ -389,7 +389,7 @@ footer ul{list-style:none;display:grid;gap:8px}footer a:hover{color:var(--fg)}
 
   <section id="link" style="padding-top:0">
     <div class="wrap">
-      <div class="sh reveal"><h2>Dein<br><em>Buchungslink</em></h2><p>Für die Instagram-Bio, WhatsApp-Status oder als QR-Code am Spiegel. Kunden landen direkt in der Buchung.</p></div>
+      <div class="sh reveal"><h2>Dein<br><em>Buchungslink</em></h2><p>Ein Link für beide Shops: für die Instagram-Bio, den WhatsApp-Status oder als QR-Code am Spiegel. Kunden wählen in der Buchung den Shop.</p></div>
       <div class="share reveal" id="share"></div>
     </div>
   </section>
@@ -465,6 +465,7 @@ var SHOP = {
     { id: "shop1", name: "Shop 1", street: "Adresse folgt", zipCity: "Wiesbaden", active: true, days: [1, 2, 3] },
     { id: "shop2", name: "Shop 2", street: "Adresse folgt", zipCity: "Wiesbaden", active: true, days: [4, 5, 6] }
   ],
+  splitLinks: false, // true = also one booking link per shop (2 calendars)
   slot: 30,         // minutes between start times
   daysAhead: 21,    // how far ahead people can book
   // his work: b = BEFORE photo, src = AFTER photo (files in the folder "img"; empty = placeholder), title, style, and which service it books (number in the list above, 0 = first)
@@ -520,7 +521,8 @@ var SHOP = {
   else { tp.classList.add("off"); var nx = null; for (var k = 1; k < 8 && !nx; k++) { var dd = (today + k) % 7; L.forEach(function (l) { if (!nx && l.hours[dd]) nx = [l, dd]; }); }
     tp.querySelector("span").innerHTML = nx ? "Heute frei · wieder " + DN[nx[1]] + " in <b>" + esc(nx[0].name) + "</b>" : "Termine online buchen"; }
   // booking links to share
-  var links = [["Alle Shops", page + "#buchen"]].concat(L.map(function (l) { return [l.name, page + "#buchen-" + l.id]; }));
+  // one link for both shops. SHOP.splitLinks = true adds a separate link (own calendar) per shop
+  var links = [["Beide Shops", page + "#buchen"]].concat(S.splitLinks ? L.map(function (l) { return [l.name, page + "#buchen-" + l.id]; }) : []);
   $("share").innerHTML = links.map(function (x, i) { return '<div class="sl"><small>Buchungslink · ' + esc(x[0]) + "</small><code>" + esc(x[1]) + '</code><button type="button" class="btn ghost sm" data-copy="' + i + '">Link kopieren</button></div>'; }).join("");
   $("share").addEventListener("click", function (e) { var b = e.target.closest("[data-copy]"); if (!b) return; var u = links[+b.dataset.copy][1];
     var done = function () { b.textContent = "Kopiert ✓"; setTimeout(function () { b.textContent = "Link kopieren"; }, 1800); };
